@@ -1,0 +1,48 @@
+{
+  "mechanics_and_power": {
+    "v1": {
+      "mass_kg": 0.324,
+      "cog_mm": [
+        -12.64,
+        0.0,
+        28.67
+      ],
+      "rear_axle_load_pct": 90.6
+    },
+    "v2": {
+      "mass_kg": 0.336,
+      "cog_mm": [
+        2.45,
+        0.43,
+        28.8
+      ],
+      "rear_axle_load_pct": 73.1
+    },
+    "bending_stiffness_gain_x": 6.74,
+    "incline_dynamics_v2": {
+      "0deg": {
+        "total_force_N": 0.099,
+        "torque_per_wheel_Nm": 0.0013,
+        "torque_per_wheel_kgcm": 0.014
+      },
+      "15deg": {
+        "total_force_N": 0.949,
+        "torque_per_wheel_Nm": 0.0128,
+        "torque_per_wheel_kgcm": 0.131
+      },
+      "25deg": {
+        "total_force_N": 1.483,
+        "torque_per_wheel_Nm": 0.02,
+        "torque_per_wheel_kgcm": 0.204
+      }
+    },
+    "estimated_runtime_hours": 4.91
+  },
+  "mujoco_3d_simulation": {
+    "mujoco_version": "4.0.1",
+    "straight_distance_2s_m": 0.378,
+    "steady_linear_vel_mps": 0.195,
+    "max_pitch_oscillation_deg": 0.46,
+    "yaw_after_1s_turn_deg": 84.1
+  }
+}

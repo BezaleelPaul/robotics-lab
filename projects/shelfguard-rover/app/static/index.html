@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ShelfGuard Rover — Live Telemetry & 3D Model</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .grid { display: grid; grid-template-columns: 400px 1fr; gap: 24px; max-width: 1100px; margin: auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    canvas { background: #0b1120; border-radius: 8px; width: 100%; height: auto; }
+    model-viewer { width: 100%; height: 260px; background: #0b1120; border-radius: 8px; margin-top: 16px; }
+    .stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; background: #0ea5e9; color: #082f49; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card">
+      <h2>ShelfGuard Rover Arena</h2>
+      <canvas id="arena" width="380" height="380"></canvas>
+    </div>
+    <div class="card">
+      <h2>Live Telemetry</h2>
+      <div class="stat"><span>State</span><span id="mode" class="badge">PATROL</span></div>
+      <div class="stat"><span>Front Distance</span><span id="dist">-</span></div>
+      <div class="stat"><span>Wheel L / R (m/s)</span><span id="wheels">-</span></div>
+      <div class="stat"><span>Battery</span><span id="bat">-</span></div>
+      <div class="stat"><span>Temp</span><span id="temp">-</span></div>
+      <div class="stat"><span>Collisions</span><span id="col">0</span></div>
+      <model-viewer src="/model.glb" alt="ShelfGuard Rover 3D Model" auto-rotate camera-controls shadow-intensity="1"></model-viewer>
+    </div>
+  </div>
+  <script>
+    const c = document.getElementById('arena');
+    const ctx = c.getContext('2d');
+    function toPx(val, half) { return ((val + half) / (2 * half)) * c.width; }
+    async function tick() {
+      const d = await (await fetch('/api/telemetry')).json();
+      document.getElementById('mode').textContent = d.mode;
+      document.getElementById('dist').textContent = d.front_dist_m.toFixed(2) + ' m';
+      document.getElementById('wheels').textContent = d.v_left.toFixed(2) + ' / ' + d.v_right.toFixed(2);
+      document.getElementById('bat').textContent = d.battery_pct.toFixed(1) + '%';
+      document.getElementById('temp').textContent = d.temp_c + ' °C';
+      document.getElementById('col').textContent = d.collisions;
+
+      ctx.clearRect(0, 0, c.width, c.height);
+      const h = d.arena_half_m;
+      ctx.fillStyle = '#ef4444';
+      for (const o of d.obstacles) {
+        ctx.beginPath();
+        ctx.arc(toPx(o.x, h), toPx(-o.y, h), (o.r / (2 * h)) * c.width, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath();
+      d.trail.forEach((p, i) => {
+        const px = toPx(p[0], h), py = toPx(-p[1], h);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      const rx = toPx(d.x, h), ry = toPx(-d.y, h);
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    setInterval(tick, 100);
+  </script>
+</body>
+</html>

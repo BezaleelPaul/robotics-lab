@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ShelfGuard Rover — Complete Robotics & KiCad-to-Blender Pipeline",
+    "output": "architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "kicad", "type": "external", "label": "KiCad 10 PCB Suite", "sublabel": "4 DRC-Clean .kicad_pcb", "pos": [50, 130], "size": [175, 64], "tag": "0 DRC Errors" },
+    { "id": "blender", "type": "backend", "label": "Blender 5.0 EEVEE", "sublabel": "VRML + 3D Wiring + GLB", "pos": [285, 130], "size": [180, 64], "tag": "Grain-Free PBR" },
+    { "id": "f3d", "type": "frontend", "label": "F3D 4.0 Viewer", "sublabel": "Default .stl / .glb App", "pos": [525, 130], "size": [165, 64], "tag": "Native 3D" },
+    { "id": "firmware", "type": "backend", "label": "ESP32 Firmware", "sublabel": "firmware/src/main.cpp", "pos": [50, 280], "size": [175, 64], "tag": "PID + Kinematics" },
+    { "id": "sim", "type": "backend", "label": "2D Physics Simulator", "sublabel": "simulation/rover_sim.py", "pos": [285, 280], "size": [180, 64], "tag": "3-Ray HC-SR04" },
+    { "id": "server", "type": "backend", "label": "Telemetry HTTP API", "sublabel": "app/server.py :8080", "pos": [525, 280], "size": [165, 64] },
+    { "id": "ui", "type": "frontend", "label": "Mission Web UI", "sublabel": "Canvas + model-viewer", "pos": [750, 280], "size": [175, 64], "tag": "Live 2D + 3D" },
+    { "id": "tests", "type": "database", "label": "Verification Gate", "sublabel": "C++ + unittest + DRC", "pos": [525, 405], "size": [175, 64], "tag": "All Passing" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Hardware, KiCad 10 & 3D CAD Pipeline", "wraps": ["kicad", "blender", "f3d"] },
+    { "kind": "region", "label": "Firmware, Simulation, Telemetry & Gate", "wraps": ["firmware", "sim", "server", "ui", "tests"] }
+  ],
+  "connections": [
+    { "id": "c-kc-bl", "from": "kicad", "to": "blender", "label": "VRML (.wrl)" },
+    { "id": "c-bl-f3d", "from": "blender", "to": "f3d", "label": ".glb / .stl" },
+    { "id": "c-kc-ts", "from": "f3d", "to": "tests", "label": "DRC + visual gate" },
+    { "id": "c-fw-sim", "from": "firmware", "to": "sim", "label": "Shared kinematics" },
+    { "id": "c-sim-srv", "from": "sim", "to": "server", "label": "JSON telemetry" },
+    { "id": "c-srv-ui", "from": "server", "to": "ui", "label": "/api/telemetry", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "KiCad 10 -> Blender -> F3D", "items": ["4 DRC-clean .kicad_pcb boards (0 violations, 0 unconnected)", "VRML (.wrl) preserves copper, gold pads & silkscreen", "Blender EEVEE renders + F3D default 3D viewer"] },
+    { "dot": "emerald", "title": "Firmware & Simulation", "items": ["ESP32 C++ kinematics & PID controller", "2D differential-drive physics + 3-ray HC-SR04 cone", "Zero-dependency HTTP dashboard with live 3D viewer"] },
+    { "dot": "amber", "title": "Robotics-Lab Skill Suite", "items": ["~/Robotics-Lab/.agents/skills/ (6 specialist skills)", "Safety rules + build-and-verify workflow", "Archify showcase HTML + Antigravity Mem"] }
+  ]
+}
